@@ -1,28 +1,35 @@
-# PageNote
+# PageNote macOS 版
 
-把课件和逐页笔记放在一起，边读、边批注、边补充讲解。Windows、Mac 和 Android 使用不同的界面与系统适配，功能和版本分别维护。
+PageNote 将课件与逐页笔记并排显示。Mac 版复用部分桌面逻辑，但采用 macOS 原生窗口、设置和系统适配；安装、Office 调用及触控板行为须按 Mac 验证。[返回项目总览](https://github.com/laihong06/pagenote/tree/beta)。
 
-## 选择你的系统
+## 下载与版本
 
-| 系统 | 独立使用说明 | 当前状态 |
+- 公开实验性测试版：**1.1.0-beta.4**，[Apple Silicon DMG](https://github.com/laihong06/pagenote/releases/download/v1.1.0-beta.4/pagenote-1.1.0-beta.4-mac-arm64.dmg) · [ZIP](https://github.com/laihong06/pagenote/releases/download/v1.1.0-beta.4/pagenote-1.1.0-beta.4-mac-arm64.zip) · [发布说明与校验](https://github.com/laihong06/pagenote/releases/tag/v1.1.0-beta.4)。
+- 开发版本：**1.1.0-beta.5-dev.1**，尚未公开发布。
+- 仅 Apple Silicon arm64；**Intel 包和获批稳定版均不可用**，不提供虚假的 macos/main 入口。
+
+安装前退出旧程序，将应用放入 Applications；当前未完成签名、公证，限制见[已知问题](KNOWN_ISSUES.md)。
+
+## Mac 的操作与边界
+
+| 模块 | Mac 使用方式 | 与其他平台的区别 |
 | --- | --- | --- |
-| Windows 电脑 | [Windows README：下载、功能、截图和教程](docs/windows/README.md) | x64；有正式版历史，本分支为测试开发 |
-| Mac 电脑 | [macOS README：下载、原生操作和限制](docs/macos/README.md) | Apple Silicon；实验性，Intel 包不可用 |
-| Android 平板 | [Android README：APK、触控与手写操作](docs/android/README.md) | Android 14+、ARM64；独立原生应用 |
-| Linux／鸿蒙 | 尚未提供实现与下载 | 规划中 |
+| 阅读与逐页笔记 | 在双栏阅读页查看原文与笔记 | 采用 Mac 窗口、菜单和触控板适配 |
+| 设置与 AI | 原生设置管理提示词及模型连接信息 | 不把 Windows 设置截图当 Mac 证据 |
+| Office | 依赖本机支持的软件及 AppleScript 桥接 | 与 Windows Office 调用实现不同 |
+| 项目与批注 | 文件打开、文字／区域批注及本地保存 | 系统权限、窗口和手势需独立测试 |
+| 新共享渲染功能 | 以平台同步 PR 和 Mac 验证结果为准 | Windows 本地通过不等于 Mac 已支持或放行 |
 
-**下载请进入对应系统的 README。** 已发布包、开发源码和本地体验包分别标记；Windows 的截图与操作不代表 Android 或 Mac。
+## Mac 截图与验证状态
 
-## 版本与分支怎么区分
+本轮 Mac 实机截图尚未补齐；不展示 Windows 图片代替。最近共享 CI 在旧沙盒窗口最小化断言失败，后续原生作品流程未执行，因此不宣称最新共享源码已在 Mac 全部通过。
 
-- 每个平台各自维护版本、教程、截图和更新日志；一个平台更新不自动发布其他平台。
-- 根 main 保留稳定历史与项目入口，根 beta 汇集共享改动；平台维护线见[分支地图](docs/BRANCHES.zh-CN.md)。
-- 功能试验使用短期分支，合并完成后删除分支；历史提交和归档仍可恢复。
+## 教程与版本记录
 
-当前为 **beta 共享集成源码**，不是所有平台都已验收的新发行版。[源码边界](apps/README.md) · [贡献与 PR 规范](CONTRIBUTING.md) · [已知问题](KNOWN_ISSUES.md)。
+[按功能查看完整清单与截图状态](docs/macos/features.md) · [操作教程](docs/macos/guide/README.md) · [更新日志](docs/macos/CHANGELOG.md) · [各版本说明](docs/macos/releases/README.md) · [独立版本配置](platforms/macos/version.json)
 
-## 项目资料
+教程和对应图片共同保存在 guide/ 目录，未采集的本系统截图明确标为待补；不以其他系统的截图冒充。开发源码不等于已发布包。
 
-[原生 Markdown S](docs/markdown-s/NATIVE-MARKDOWN.zh-CN.md) · [AI 教学与表达路由](docs/AI-REPRESENTATION-ROUTING.zh-CN.md) · [许可与历史授权](LICENSING.md) · [English](README.en.md)
+## 开发入口
 
-新增原创内容采用 PolyForm Noncommercial 1.0.0；个人非商业使用和修改允许，其他商业用途须依许可另行授权。
+[macos/beta](https://github.com/laihong06/pagenote/tree/macos/beta) 维护实验性实现；正式线需稳定基线获批后建立。在 Mac 上执行 node scripts/platform.mjs macos build；打包使用 node scripts/platform.mjs macos package --dir。
