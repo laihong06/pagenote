@@ -4,6 +4,7 @@
 
 **Goal:** 在 Android 笔记阅读流中原生渲染当前 `markdowns` v1 遗传算法实验，并将交互状态安全保存回原 Markdown。
 
+**Goal:** 在 Android 笔记阅读流中原生渲染当前 `markdowns` v1 遗传算法实验，并将交互状态安全写回当前 Markdown 草稿，经既有保存流程持久化。
 **Architecture:** 在 `feature-notes` 增加可测试的声明式数据校验和精确围栏替换；Android app 层提供生命周期受控的原生实验视图，并接到现有 Markwon 阅读与页面保存链路。普通 Markdown 继续由 Markwon 渲染，旧 `mds-html` 等可执行围栏继续显示源码，不运行 WebView/iframe。
 
 **Tech Stack:** Kotlin、Android View/Canvas、Jetpack Compose `AndroidView`、Markwon、现有 `PageNoteEditor` 和项目笔记保存接口。
@@ -88,6 +89,7 @@
 - `MarkdownSNoteRenderer` 接收 `Context`, 原始当前页 Markdown, 现有 `Markwon`, `MarkdownSColors` 与 `onMarkdownChanged(updatedMarkdown: String)`；提供渲染 View 和 `dispose()`。
 - 宿主回调通过现有当前笔记更新/flush API 落盘；页面 revision 变化时拒绝陈旧回调并提示刷新。
 
+- 宿主回调更新现有 `noteDraft` 并沿用 `saveCurrentNote`/`PageNoteEditor.replacePage` 落盘；页面 revision 变化时拒绝陈旧回调并提示刷新。Android 当前不自动保存 Markdown 草稿，不添加新的自动保存路径。
 - [ ] 阅读 `MarkdownSourcePane`、`MermaidPreviewHost` 与笔记自动保存调用链，确认选定接入点能保留块级原始源码和 Markwon 正文行为。
 - [ ] 实现阅读流组合：普通文本/公式/表格/代码/Mermaid继续 Markwon；有效 `markdowns` block 插入实验 view；无效/未知声明数据展示原文及错误提示。
 - [ ] 组件操作调用 state editor 更新当前页 Markdown，只向宿主发完整新 Markdown；宿主使用现有页面 revision 与 autosave 流程，不创建另一个文件。

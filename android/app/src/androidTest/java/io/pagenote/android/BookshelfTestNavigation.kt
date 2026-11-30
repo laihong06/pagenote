@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayOutputStream
@@ -74,11 +75,24 @@ internal fun revealReaderMenuCommand(
   val commandTag = "reader_menu_command_$command"
   if (composeRule.onAllNodesWithTag(commandTag).fetchSemanticsNodes().isNotEmpty()) return
 
-  val groupTag = "reader_menu_group_$group"
-  if (composeRule.onAllNodesWithTag(groupTag).fetchSemanticsNodes().isNotEmpty()) {
-    composeRule.onNodeWithTag("reader_menu_group_$group").performClick()
-  } else if (composeRule.onAllNodesWithTag("reader_menu_trigger").fetchSemanticsNodes().isNotEmpty()) {
+  val groupId = if (group == "pen") "handwriting" else group
+  val groupTag = "reader_menu_group_$groupId"
+  if (composeRule.onAllNodesWithTag("reader_menu_sidebar_collapsed").fetchSemanticsNodes().isNotEmpty()) {
+    composeRule.onNodeWithTag(groupTag).performScrollTo().performClick()
+  } else if (composeRule.onAllNodesWithTag("reader_menu_sidebar").fetchSemanticsNodes().isEmpty() &&
+    composeRule.onAllNodesWithTag("reader_menu_trigger").fetchSemanticsNodes().isNotEmpty()) {
     composeRule.onNodeWithTag("reader_menu_trigger").performClick()
+  }
+
+  val tab = when (group) {
+    "file" -> "file"
+    "settings", "help" -> "settings"
+    else -> "tools"
+  }
+  val tabTag = "reader_menu_tab_$tab"
+  if (composeRule.onAllNodesWithTag(commandTag).fetchSemanticsNodes().isEmpty() &&
+    composeRule.onAllNodesWithTag(tabTag).fetchSemanticsNodes().isNotEmpty()) {
+    composeRule.onNodeWithTag(tabTag).performClick()
   }
 
   waitForTaggedNode(composeRule, commandTag, 10_000)

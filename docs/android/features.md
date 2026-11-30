@@ -2,15 +2,16 @@
 
 [Android 入口](README.md) · [配图教程](guide/README.md) · [截图环境与复现](guide/capture.md)
 
-本表描述 `6388245cbc919ca7b1335fbf59f36abc6cf5a5be` 的开发源码，**不是公开 beta.5 APK 的完整功能承诺**。“本轮已操作”表示在 API 34 模拟器实际打开或操作过；配置画面不等于模型、联网服务或真机硬件已验收。
+本表描述 PR #36 的 Android 开发源码，运行验收对应提交 `bbd4fb7780a5dc9615b27e1eae7d1851a1527b45`；**不是公开 beta.5 APK 的完整功能承诺**。“本轮已操作”表示在 API 34 模拟器实际打开或操作过；配置画面不等于模型、联网服务或真机硬件已验收。
 
 | 批次／模块 | 通俗用途 | 实际入口 | 操作与退出／撤回 | 教程 | 真实截图 | 状态与限制 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 基础：书架与项目 | 授权一个课件目录，再查找和打开笔记本 | 启动书架、阅读器左上角主页 | 选择目录→打开封面；主页返回书架 | [阅读](guide/reading.md#书架与目录授权) | [01](guide/images/current/01-bookshelf.png) | 本轮已打开合成 SAF 项目；长期授权、真实外置存储另验 |
-| 基础：PDF 与逐页笔记 | 原文和当前页笔记并排阅读 | 阅读器页码、编辑／预览页签 | 翻页切换对应笔记；编辑后保存，失败时保留草稿 | [阅读](guide/reading.md) | [02](guide/images/current/02-reading.png)、[17](guide/images/current/17-editing-keyboard.png) | 本轮已显示 PDF、公式、代码、Mermaid；键盘展开另有整屏图 |
+| 基础：PDF 与逐页笔记 | 原文和当前页笔记并排阅读 | 阅读器页码、编辑／预览页签 | 默认连续上下滚动；页码与笔记跟随视口中心页；阅读设置可切回单页；编辑后保存，离页时保留草稿 | [阅读](guide/reading.md) | [原有阅读画面](guide/images/current/02-reading.png)；[连续阅读验收](guide/images/pdf-continuous/README.md) | Android 14/API 34 横屏平板已验连续滚动、页／笔记同步、草稿恢复和单页切换；恢复页码与所有导航组合未覆盖；Windows／macOS 未改 |
 | 0：批注格式兼容 | 保留笔迹、压力样本和未知扩展字段 | 项目 `src/annotations.json`，无单独按钮 | 应用通过原有存储路径读写 | [格式边界](guide/advanced.md#项目与文件兼容) | 不适用：数据约定 | 底层能力；不能用截图替代往返兼容测试 |
-| 1：笔、荧光笔与橡皮 | 在 PDF 上做手写标记 | 左侧笔工具／菜单→手写 | 选择工具、颜色与粗细后书写；用撤销／重做处理已记录操作 | [画布](guide/canvas.md) | [02](guide/images/current/02-reading.png) | 真机压感、侧键、掌触未在本轮验收 |
-| 1：选中、复制与跨页粘贴 | 复用笔迹和原生批注对象 | 菜单→手写→选择／复制／粘贴 | 点选对象→复制→切页粘贴；删除后可撤销 | [画布](guide/canvas.md#选中删除和撤销删除) | [05](guide/images/current/05-shape-deleted.png)、[06](guide/images/current/06-shape-delete-undone.png) | 本轮采集删除和撤销删除；跨页复制完整回归沿用历史记录，未重跑全套 |
+| 1：笔、荧光笔与橡皮 | 在 PDF 上做手写标记，并按参考路径局部切分自由笔迹和原生图形 | 左侧笔工具／菜单→手写 | 选择笔型、颜色和粗细后书写；区域橡皮边界随手势显示；普通手势用撤销／重做 | [画布](guide/canvas.md)；[参考路径切分与横屏验收](guide/images/reference-shape/README.md#原生矢量图形区域擦除) | [02](guide/images/current/02-reading.png)；[八态擦除证据](guide/images/reference-shape/README.md#原生矢量图形区域擦除) | API 34 横屏平板已验收直线／箭头／矩形／椭圆切分及跨笔迹层单步撤销／重做；实体笔、压感、真机和桌面往返未验 |
+| 1：停留识形 | 把钢笔手绘的开放线条和闭合图案识别为可保存材料 | 阅读器工具栏→钢笔 | 画直线、折线、箭头、曲线或闭合图形后短暂停留；用撤销移除整项 | [曲线与闭合形状](guide/images/reference-shape/README.md#参考曲线最小二乘回退)；[擦除与混合历史](guide/images/reference-shape/README.md#跨层区域擦除单步撤销与重做) | [参考识形横屏验收](guide/images/reference-shape/README.md#参考曲线最小二乘回退) | API 34 横屏平板已验收开放 Bezier 与最小二乘曲线、闭合椭圆／圆／矩形／三角形落盘和单步撤销；局部 OpenCV ROI、合成笔输入、参考 App 运行时差分、实体笔和桌面往返未验 |
+| 1：选中、复制与跨页粘贴 | 套索混合选中自由笔迹与原生批注，可组复制、粘贴、移动、改色和删除 | 菜单→手写→选择／复制／粘贴 | 空白处拖动套索→拖动组或应用样式；删除后可撤销，粘贴保留相对位置 | [画布](guide/canvas.md#选中删除和撤销删除)；[套索与组编辑验收](guide/images/reference-shape/README.md#参考区域多材料选择) | [套索四态](guide/images/reference-shape/README.md#参考区域多材料选择) | API 34 横屏平板已验收组移动、改色、复制／粘贴、删除与撤销／重做；自由笔迹命中按首个采样点；组粗细修改、实体笔及桌面往返未验 |
 | 1：矩形擦除、旋转策略 | 为画布变换和擦除提供底层规则 | 底层笔迹策略；本轮未验证独立界面入口 | 不把数据接口等同已经可操作的按钮 | [边界](guide/advanced.md#未完整接通的功能) | 不适用：本轮无独立入口证据 | 底层已合入，界面覆盖待补 |
 | 2：24 种形状 | 给图文材料加直线、箭头、矩形和其他形状 | 菜单→手写→形状／左侧形状按钮 | 选形状后在 PDF 拖动；选择工具可选中和删除 | [形状操作](guide/canvas.md#画出一个形状) | [03](guide/images/current/03-shape-picker.png)、[04](guide/images/current/04-shape-created.png) | 本轮创建成功；**创建动作本身未进入撤销历史**，见 [04a](guide/images/current/04a-shape-creation-undo-disabled.png) |
 | 3：纸张与项目口令 | 为项目设置背景，以及打开时的口令检查 | 菜单→文件→项目笔记设置 | 选择项目背景或设置口令→保存；取消放弃设置草稿 | [项目设置](guide/canvas.md#纸张和项目口令) | [08](guide/images/current/08-project-paper.png) | 口令检查不等于加密项目文件；本轮未设置口令或验收加密导出 |
@@ -29,7 +30,11 @@
 | 12：剪贴板、常用语、计时器 | 在小窗取用文字，设置倒计时 | 悬浮面板对应页签 | 切页签，开始／暂停／重置计时；关闭停止服务 | [连续过程](guide/floating.md#按顺序查看操作) | [26](guide/images/current/26-floating-clipboard.png)～[29](guide/images/current/29-floating-closed.png) | 本轮计时器启动和关闭；未等待计时结束通知 |
 | 12：夜览滤镜 | 在阅读内容上加暖色遮罩 | 菜单→设置→夜览滤镜 | 开启、调强度→保存；关闭开关可恢复 | [夜览](guide/advanced.md#夜览滤镜) | [22](guide/images/current/22-night-settings.png)、[23](guide/images/current/23-night-reading.png) | 本轮开启并显示实际遮罩 |
 | 雨课堂整合 | 导入历史课件或授权采集 | 文件菜单→雨课堂 | 需账号、课程与网络；用户授权后操作 | [未验证范围](guide/advanced.md#本轮没有验证的范围) | 本轮待补 | 无账号和网络操作；不借旧截图声称当前服务可用 |
-| 桌面 Markdown S 项目降级 | 保留交互围栏源码，避免编辑时丢失 | 打开含此围栏的 Markdown 项目 | Android 保留／显示源码降级，不执行桌面交互作品 | [格式](guide/advanced.md#项目与文件兼容) | 不适用：无 Android 交互执行图 | 原生 SVG／Canvas／Three.js 课件未在 Android 实现为桌面同等功能 |
+| Markdown S 遗传实验（实验性） | 读取 genetic-lab 声明块并交互，状态写回原 Markdown | 笔记预览 | 点击基因、调整实验参数；第八章使用原生 Filament 三维场景，失败时回退 Canvas | [范围、历史截图与验证](guide/markdown-s.md) | [三维场景](guide/images/markdown-s/filament-note-panel-3d.png) | 仅适配 version 1／genetic-lab；任意 HTML／JS／Three.js 围栏仍显示源码。历史手机 AVD 验证不等于本轮横屏整合验收 |
 | 紧凑布局 preview | 单独体验精简工具栏 | 独立 preview 包 | 独立安装，不覆盖公开 beta 包 | [范围](guide/capture.md) | 本轮未采集 preview | 本轮所有 Android 新图来自 debug 包，不冒充 preview 验收 |
 
 [完整限制与待补项](../../KNOWN_ISSUES.md)；维护者的布局审查、功能复核和发行批准仍需分别记录。
+
+## 已整合的工作区能力
+
+[后台 Agent 与自动保存](guide/workspace.md) · [全页设置](guide/menu-and-settings.md) · [密集笔迹绘制优化](benchmarks/ink-rendering-2026-11-06/README.md)。各记录标注其原运行代码；分支整合后的复验单独记录。

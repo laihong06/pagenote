@@ -1,4 +1,26 @@
 <resources>
+  <string name="reader_ink_not_saved">Ink not saved</string>
+  <string name="floating_pen_expand">Expand pen box</string>
+  <string name="floating_pen_handle">Collapse pen box; drag to move; long press to lock</string>
+  <string name="floating_pen_duplicate">Duplicate pen</string>
+  <string name="floating_pen_remove">Remove from pen box</string>
+  <string name="floating_pen_groups">Pen boxes</string>
+  <string name="floating_pen_group_number">Pen box %1$d</string>
+  <string name="floating_pen_group_copy">Duplicate pen box</string>
+  <string name="floating_pen_group_new">New empty pen box</string>
+  <string name="floating_pen_add">Add pen</string>
+  <string name="floating_pen_group_edit">Edit pen box</string>
+  <string name="floating_pen_group_name">Name</string>
+  <string name="floating_pen_group_delete">Delete pen box</string>
+  <string name="floating_pen_group_delete_message">Delete this pen box and its slots?</string>
+  <string name="settings_back">Back</string>
+  <string name="settings_category_appearance">General</string>
+  <string name="settings_category_reading">Reading</string>
+  <string name="settings_category_recognition">OCR &amp; audio</string>
+  <string name="settings_category_search">Search</string>
+  <string name="settings_category_agent">Agent</string>
+  <string name="reader_menu_group_expanded">Expanded</string>
+  <string name="reader_menu_group_collapsed">Collapsed</string>
   <string name="app_name">pagenote</string>
   <string name="reader_settings_title">Reader settings</string>
   <string name="reader_settings_loading">Loading saved reader settings…</string>
@@ -46,6 +68,8 @@
   <string name="language_chinese">Chinese (Simplified)</string>
   <string name="language_english">English (US)</string>
   <string name="reader_split_ratio">PDF and notes ratio</string>
+  <string name="pdf_continuous_scroll_title">Continuous PDF scrolling</string>
+  <string name="pdf_continuous_scroll_description">Scroll vertically across PDF pages; turn off to keep one page at a time.</string>
   <string name="reader_split_summary">%1$d%% PDF · %2$d%% notes</string>
   <string name="reader_splitter_adjust">Adjust document and notes pane widths</string>
   <string name="note_animation_title">Animate page-linked notes</string>
@@ -62,6 +86,10 @@
   <string name="saving">Saving</string>
   <string name="settings_action">Settings</string>
   <string name="reader_menu_title">Menus</string>
+  <string name="reader_menu_tab_tools">Tools</string>
+  <string name="reader_menu_tab_file">File</string>
+  <string name="reader_menu_tab_settings">Settings</string>
+  <string name="reader_menu_explain_unavailable">Why %1$s is unavailable</string>
   <string name="reader_menu_open">Open menu</string>
   <string name="reader_menu_collapse">Collapse menu</string>
   <string name="reader_menu_expand">Expand menu</string>
@@ -569,6 +597,8 @@
   <string name="pen_annotation_saved">PDF annotation saved.</string>
   <string name="pen_annotation_save_failed">PDF annotation was not saved: %1$s</string>
   <string name="annotation_project_changed">The project changed before the annotation could be saved.</string>
+  <string name="pen_annotation_history_changed">Annotations changed; undo or redo was not applied.</string>
+  <string name="pen_annotation_edit_changed">Annotations changed; the edit was not applied.</string>
   <string name="readonly_pen_cannot_save">Read-only project: ink cannot be saved</string>
   <string name="opening_project_message">Opening project…</string>
   <string name="choose_project_message">Choose a pagenote project folder</string>
@@ -587,6 +617,10 @@
   <string name="note_write_recovery_failed">Saving and restoring failed. Recovery copy remains: %1$s</string>
   <string name="note_save_failed">Unable to save notes: %1$s</string>
   <string name="note_reload_failed">Unable to reload notes: %1$s</string>
+  <string name="note_reload_changed">Reload failed because the page or draft changed. Your draft was kept.</string>
+  <string name="note_copy_reload">Copy draft and reload</string>
+  <string name="note_copy_reload_explanation">Copy the current draft to the clipboard, then load the version in the project. Paste the draft back if you want to reapply your changes.</string>
+  <string name="note_copy_failed">Unable to copy the draft. It has been kept on this page.</string>
   <string name="note_reloaded">Reloaded</string>
   <string name="note_recovery_restored">Recovered this page\'s unsaved draft from this device.</string>
   <string name="note_recovery_conflict">Recovered the draft, but the saved note changed afterward. The draft is preserved locally; reload before saving.</string>
@@ -605,6 +639,11 @@
   <string name="ocr_block_confidence">Confidence %1$d%% · position x=%2$d‰ y=%3$d‰ width=%4$d‰ height=%5$d‰</string>
   <string name="close">Close</string>
   <string name="note_edit">Edit</string>
+  <string name="agent_status_running">Running</string>
+  <string name="agent_status_done">Done</string>
+  <string name="agent_status_attention">Needs attention</string>
+  <string name="agent_task_write_incomplete">The agent could not apply the note update.</string>
+  <string name="agent_task_note_conflict">The agent changed or tried to change a page you are editing. Your draft was kept; review the conflict before reloading.</string>
   <string name="agent_task_title">Agent task: page %1$d</string>
   <string name="agent_task_instruction">Task instruction</string>
   <string name="agent_task_run">Run task</string>
@@ -832,4 +871,18 @@
   <string name="preview_ai">AI</string>
   <string name="preview_more">More</string>
   <string name="preview_done">Done</string>
+  <string name="reader_pen_collapse_action">Collapse pen tools</string>
+  <string name="reader_pen_expand_action">Expand pen tools</string>
+  <string name="bookshelf_all_notes">All notebooks</string>
+  <string name="bookshelf_navigation">Bookshelf navigation</string>
+  <string name="reader_pen_box_title">Pen box</string>
+  <string name="reader_pen_box_tools">Tools</string>
+  <string name="reader_canvas_focus_enter">Focus canvas</string>
+  <string name="reader_canvas_focus_exit">Show notes</string>
+    <string name="pen_width_decrease">Decrease pen width</string>
+    <string name="pen_width_increase">Increase pen width</string>
+  <string name="floating_pen_drag">Move pen palette</string>
+  <string name="floating_pen_collapse">Collapse pen palette</string>
+  <string name="reader_source_pane">Document</string>
+  <string name="reader_note_pane">Notes</string>
 </resources>
