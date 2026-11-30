@@ -45,3 +45,8 @@ src/generated/markdown-s-three.js
 android-validation*.log
 
 /user-projects/
+
+# OS and environment junk (never track)
+.DS_Store
+.zcode/
+.workbuddy-ai/
