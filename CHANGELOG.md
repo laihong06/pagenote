@@ -1,17 +1,33 @@
 # Changelog / 更新日志
 
 ## Unreleased / 尚未发布
-
 - Update Multer, body-parser and qs to fixed production versions; production dependency audit reports no vulnerabilities. / 将 Multer、body-parser、qs 更新到已修复版本；生产依赖审计不再报告漏洞。
+
 - Stabilize the desktop legacy Markdown S preview lifecycle test by waiting for window minimization to finish. / 稳定桌面旧版 Markdown S 预览生命周期测试，等待窗口实际完成最小化。
+
 - Fix desktop ink autosave retries so a failed page does not strand other pending pages or allow a queued document switch to bypass unsaved ink. / 修复桌面笔迹自动保存重试，避免单页失败后遗漏其他待保存页面或让排队的文档切换跳过未保存笔迹。
+
 - Stabilize Android settings and prompt persistence tests by awaiting DataStore shutdown before reopening files. / 修复 Android 设置和提示词持久化测试重开文件时的异步关闭竞态。
+
 - Align Android regression tests with automatic saving and grouped reader menus; rerun the API 34 tablet suite. / 更新 Android 回归测试以适配自动保存和分组菜单，并重跑 API 34 平板测试。
+
 - Sync shared beta desktop runtime code with AI / native Markdown S; macOS UI screenshots, interactions and installer still need separate acceptance, no new release published. / 同步共享 beta 的桌面运行代码及 AI／原生 Markdown S；macOS 的界面截图、交互和安装包仍需独立验收，未发布新版本。
+
 - macOS branch uses its own README describing UI, operations, features, screenshot gaps and separate downloads; this is documentation / maintenance metadata only, no new shared runtime code imported, release version or artifacts unchanged. / macOS 分支使用本系统专属 README，分别说明界面、操作、功能、截图缺口和独立下载。本次仅文档／维护元数据整理，不导入新共享运行代码，不更新发行版本或制品。
+
 - Make the legacy preview lifecycle test focus its window before checking macOS minimize behavior. / 旧预览生命周期测试在检查 macOS 最小化前先确保应用窗口可见并获得焦点。
+
 - Record macOS runtime screenshots for the native fullscreen regression and module interactions. / 补充 macOS 原生作品全屏修复前后及各组件交互的实际运行截图。
+
 - Fix rapid exit from a native Markdown S fullscreen view while macOS is still entering fullscreen. / 修复 macOS 原生 Markdown S 作品刚进入全屏时立即退出可能卡住的问题。
+
+- Add real Windows screenshots for the native Markdown S focus-mode enter/exit interaction, with CI runtime provenance; the integrated Windows, macOS, Android, and platform-metadata checks pass in run 42270603065. / 补充 Windows 原生 Markdown S 专注模式进入／退出的实际运行截图和 CI 来源记录；集成 Windows、macOS、Android 与平台元数据检查在 run 42270603065 全部通过。
+
+- Fix rapid exit from native Markdown S fullscreen while macOS is still entering fullscreen; keep retries available when the native transition fails. / 修复 macOS 原生全屏进入过程中立即退出可能卡住的问题；切换失败后仍可重试。
+
+- Stabilize the desktop legacy Markdown S preview lifecycle test by focusing its window before checking minimize behavior. / 稳定桌面旧版 Markdown S 预览生命周期测试，在检查最小化前确保窗口可见并获得焦点。
+
+- 同步共享集成线 6388245 到 Windows 测试线，包含已在 Windows CI 和本地打包验证的原生 Markdown S 与 AI 表达路由；本分支根 README 改为 Windows 专属入口，不修改已发布版本或下载。>>>>>>> codex/windows-feature-sync
 - Consolidate branch navigation to six long-lived lines, archive retired task branches with recoverable tags, and replace the mixed root guide with separate Windows/macOS/Android entry points. Correct the unavailable Mac stable-branch metadata; document incomplete source/release migration and platform sync. / 整理为六条长期维护线，旧任务分支先归档再移除；总 README 仅导航，各系统独立说明功能、操作、截图与下载，纠正不存在的 Mac 稳定线并如实记录迁移缺口。
 
 - Unify teaching depth and representation decisions for initial generation, knowledge revisions and direct explanations; add a shared editable representation module, workflow/intent routing, truthful native-renderer discovery and static enhanced-block diagnostics. Preserve narrow typo/format fixes and custom prompt overrides. / 生成、按意见重讲和临时解释统一教学标准，新增可编辑表达模块、工作流／意图双轴路由及原生能力发现；校验反馈组件数据、重复标识和运行未验证状态，纯纠错不扩写，保留用户自定义提示词。
