@@ -1,6 +1,8 @@
 # Changelog / 更新日志
 
 ## Unreleased / 尚未发布
+
+- Merge all pending codex task branches into beta: desktop dependency fixes, shared ink autosave recovery, macOS shared sync and fullscreen transition, Windows fullscreen evidence and feature sync, platform README/screenshot evidence, Android Markdown S renderer scope, and Android UI redesign. Task branches are retired after merge; see branch archive tags for recovery. / 将全部待处理 codex 任务分支合入 beta：桌面依赖修复、共享笔迹自动保存恢复、macOS 共享同步与全屏过渡、Windows 全屏证据与功能同步、平台 README/截图证据、Android Markdown S 渲染范围、Android UI 重做。合并后任务分支已退回；恢复见分支归档标签。
 - Update Multer, body-parser and qs to fixed production versions; production dependency audit reports no vulnerabilities. / 将 Multer、body-parser、qs 更新到已修复版本；生产依赖审计不再报告漏洞。
 
 - Stabilize the desktop legacy Markdown S preview lifecycle test by waiting for window minimization to finish. / 稳定桌面旧版 Markdown S 预览生命周期测试，等待窗口实际完成最小化。
