@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "page_notes": {
+      "command": "node",
+      "args": [
+        "/Users/broccoli/Project/pagenote/tests/word-reviews-1792134157697/mcp/page-notes-mcp.cjs",
+        "--connection-file",
+        "/Users/broccoli/Project/pagenote/tests/word-reviews-1792134157697/ai-connection.json"
+      ]
+    }
+  }
+}
