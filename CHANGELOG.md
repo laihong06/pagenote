@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Record the Windows, macOS and Linux conflict dialog before the repair, after the repair and after reloading the saved note. / 记录 Windows、macOS 和 Linux 的保存冲突修复前后及重新载入结果。
+
 - Restore the note-save conflict dialog so users can compare their recovered draft with the saved note and reload the saved copy. / 恢复笔记保存冲突对话框，可对照恢复草稿与已保存内容，并重新载入已保存版本。
 
 - Run the shared desktop menu check after the test opens a project from the bookshelf, so it checks the note footer in the reader. Preserve the verified Linux guide link and record Windows native-work focus-mode evidence. / 启动书架后先打开测试项目，再检查阅读区底栏的保存状态；保留已经验证过的 Linux 使用说明，补上 Windows 原生作品进入和退出专注模式的运行记录。未改变应用行为或公开下载。

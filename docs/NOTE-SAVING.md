@@ -14,6 +14,8 @@ The persistent footer offers retry for ordinary failures and a comparison dialog
 for conflicts. Reloading the saved version leaves the draft available in history;
 the dialog also offers a Markdown download. There is no automatic force-overwrite.
 
+[Desktop before/after and reload evidence / 桌面运行前后与恢复记录](review/shared-note-save-conflict.md).
+
 Recovery storage retains both draft text and its original base. Reloading a draft
 does not adopt a newer disk revision as its base. Legacy drafts without a known
 base require review when they differ from the saved note.
