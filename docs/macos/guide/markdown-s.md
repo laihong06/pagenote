@@ -52,3 +52,12 @@
 ![返回双栏笔记](images/markdown-native/native-return-to-note.jpg)
 
 本轮仓库原有自动采集脚本在快速进入／退出全屏的等待处超时，未完成其后续自动断言；上述实际界面操作另行采集成功。这个脚本结果保留在[审查记录](https://github.com/laihong06/pagenote/blob/4b3947473e2bc1418c6345299909f6326ab7865a/docs/review/PR13-evidence-2026-10-30.md)，没有改写成自动专项全绿。
+
+## macOS 测试线补交版本复验
+
+2026-12-01 在 macOS 26.5.1（25F80，Darwin 25.5.0）、Apple Silicon、Node 22.23.3、Electron 44.7.2 上重新采集。运行源码 7bc1beaff7e8354b23871a5c7d018f5e98fc08dc，工作树干净。素材为独立测试目录中的合成笔记，浅色中文，内容视口 1440×833、全屏 1470×923，Retina 2×。源码应用显示公共开发版本 1.1.0-beta.5-dev.2，Mac 打包配置仍为 1.1.0-beta.5-dev.1。逐图参数见[采集记录](images/native-resubmission/provenance.json)。
+
+- [SVG 基因](images/native-resubmission/native-svg.png)、[Canvas 采样](images/native-resubmission/native-canvas.png)、[第 40 代图表](images/native-resubmission/native-chart.png)、[拖动后的 Three.js 模型](images/native-resubmission/native-three.png)。
+- [种群](images/native-resubmission/native-population.png)、[轮盘拖动及键盘选择](images/native-resubmission/native-wheel.png)、[交叉](images/native-resubmission/native-crossover.png)、[变异](images/native-resubmission/native-mutation.png)、[划动](images/native-resubmission/native-brush.png)、[GPU 诊断状态](images/native-resubmission/native-gpu-fallback.png)。
+
+使用现有采集脚本真实操作笔记侧各组件，等待应用写入原笔记，再关闭并重启应用。脚本核对重开状态与保存值一致，且原生组件没有 iframe。原文侧全屏修复及文件读回见[历史回归](fullscreen-transition.md)。此记录不涵盖安装包签名、Intel、外部 AI 调用或长时间性能。

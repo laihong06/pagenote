@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Verify the native Markdown components, existing preview lifecycle and AppKit settings on the macOS beta resubmission, and record real renderer captures. / 在 macOS 补交版本上验证原生 Markdown 组件、既有预览生命周期及 AppKit 设置，补充逐模块实机截图。
+
 - Sync the production parser dependency updates previously merged in shared PR #34. / 同步共享 PR #34 中已合并的生产环境解析依赖更新。
 
 - Sync the macOS beta runtime with shared AI teaching modules, native Markdown S and fullscreen recovery, and desktop ink autosave recovery. Add AppKit and native renderer interaction evidence for macOS. / macOS 测试线同步共享 AI 教学模块、原生 Markdown S 与全屏返回修复、桌面笔迹自动保存恢复，并补充 AppKit 和原生组件的实机交互证据。

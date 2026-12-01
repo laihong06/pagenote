@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 补交源码在 macOS 26.5.1 Apple Silicon 通过原生作品同文件保存与完全重开、历史预览生命周期和 AppKit 设置专项。
+
 - 同步共享 PR #34 的生产环境解析依赖更新。
 
 - 将此前未进入上游 macOS 测试线的共享运行改动补交到 macos/beta，补齐 AppKit 设置和 SVG、Canvas、图表、Three.js 的原始运行证据。开发版本仍为 1.1.0-beta.5-dev.1，公开下载仍为 beta.4。
