@@ -11,7 +11,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.PathEffect
@@ -22,14 +21,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.testTag
 import io.pagenote.feature.annotations.TextFontCatalog
-import io.pagenote.feature.pen.ShapeCatalog
-import io.pagenote.feature.pen.ShapePoint
-import io.pagenote.feature.pen.ShapeStrokeStyle
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
@@ -52,7 +46,6 @@ data class PdfAnnotationOverlayItem(
   val fontId: String? = null,
   val fontSize: Double? = null,
   val align: String? = null,
-  val shapeKind: String? = null,
 ) {
   companion object {
     private val colorPattern = Regex("^#[a-fA-F0-9]{6}$")
@@ -68,11 +61,7 @@ data class PdfAnnotationOverlayItem(
       val item = element as? JsonObject ?: return null
       val type = item["type"]?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
         ?: return null
-      val previewPolyline = type == "pen" && item[PdfAnnotationAreaEraser.PREVIEW_FIELD]
-        ?.let { (it as? JsonPrimitive)?.booleanOrNull } == true
-      if (!previewPolyline && type != "rect" && type != "text" && type != "image" &&
-        type != "html" && type !in vectorTypes
-      ) return null
+      if (type != "rect" && type != "text" && type != "image" && type != "html" && type !in vectorTypes) return null
       val color = item["color"]?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
         ?.takeIf(colorPattern::matches) ?: return null
       val width = item["width"]?.let { runCatching { it.jsonPrimitive.doubleOrNull }.getOrNull() }
@@ -82,7 +71,7 @@ data class PdfAnnotationOverlayItem(
       val minimumPointCount = if (type == "text" || type in vectorTypes) 1 else 2
       val pointCount = if (type == "text") 1 else 2
       if (rawPoints.size < minimumPointCount) return null
-      val points = rawPoints.take(if (previewPolyline) rawPoints.size else pointCount).map { point ->
+      val points = rawPoints.take(pointCount).map { point ->
         val coordinates = runCatching { point.jsonArray }.getOrNull() ?: return null
         if (coordinates.size < 2) return null
         val x = runCatching { coordinates[0].jsonPrimitive.doubleOrNull }.getOrNull()
@@ -149,10 +138,8 @@ data class PdfAnnotationOverlayItem(
       } else {
         null
       }
-      val shapeKind = item["shape"]?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
-        ?.takeIf { ShapeCatalog.byId(it)?.baseType == type }
       return PdfAnnotationOverlayItem(
-        type = if (previewPolyline) "polyline" else type,
+        type = type,
         points = normalizedPoints,
         color = color,
         width = width,
@@ -163,7 +150,6 @@ data class PdfAnnotationOverlayItem(
         fontId = fontId,
         fontSize = fontSize,
         align = align,
-        shapeKind = shapeKind,
       )
     }
 
@@ -198,27 +184,6 @@ internal fun PdfAnnotationOverlay(
         cap = StrokeCap.Round,
         join = StrokeJoin.Round,
       )
-      val catalogKind = item.shapeKind?.let(ShapeCatalog::byId)
-      if (catalogKind != null && item.points.size >= 2) {
-        val first = item.points[0]
-        val second = item.points[1]
-        val outline = ShapeCatalog.outline(
-          catalogKind, ShapePoint(first.first.toFloat(), first.second.toFloat()),
-          ShapePoint(second.first.toFloat(), second.second.toFloat()),
-        )
-        if (outline.isNotEmpty()) {
-          val path = Path().apply {
-            moveTo(outline.first().x * pageWidthScale, outline.first().y * pageWidthScale)
-            outline.drop(1).forEach { lineTo(it.x * pageWidthScale, it.y * pageWidthScale) }
-          }
-          val effect = if (catalogKind.strokeStyle == ShapeStrokeStyle.DASHED) {
-            PathEffect.dashPathEffect(floatArrayOf(strokeWidth * 4f, strokeWidth * 3f))
-          } else null
-          drawPath(path, color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round,
-            join = StrokeJoin.Round, pathEffect = effect))
-        }
-        return@forEach
-      }
       when (item.type) {
         "image" -> {
           val first = item.points[0]
@@ -336,18 +301,6 @@ internal fun PdfAnnotationOverlay(
                 cap = StrokeCap.Round,
               )
             }
-          }
-        }
-        "polyline" -> {
-          val first = item.points.firstOrNull()
-          if (first != null && item.points.size > 1) {
-            val path = Path().apply {
-              moveTo((first.first * pageWidthScale).toFloat(), (first.second * pageWidthScale).toFloat())
-              item.points.drop(1).forEach { point ->
-                lineTo((point.first * pageWidthScale).toFloat(), (point.second * pageWidthScale).toFloat())
-              }
-            }
-            drawPath(path, color, style = vectorStroke)
           }
         }
         "ellipse" -> {

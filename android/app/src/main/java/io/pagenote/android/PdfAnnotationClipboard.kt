@@ -1,8 +1,6 @@
 package io.pagenote.android
 
 import io.pagenote.feature.annotations.AnnotationValidation
-import io.pagenote.feature.pen.ShapeCatalog
-import io.pagenote.feature.pen.ShapePoint
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -99,17 +97,6 @@ internal object PdfAnnotationClipboard {
       val item = page[index] as? JsonObject ?: return@firstOrNull false
       if (!isSupported(item) || !isValidItem(item)) return@firstOrNull false
       val points = item.pagePoints() ?: return@firstOrNull false
-      val kind = (item["shape"] as? JsonPrimitive)?.content?.let(ShapeCatalog::byId)
-        ?.takeIf { it.baseType == item.type() }
-      if (kind != null && points.size >= 2) {
-        return@firstOrNull ShapeCatalog.hitTest(
-          kind,
-          ShapePoint(points[0].first.toFloat(), points[0].second.toFloat()),
-          ShapePoint(points[1].first.toFloat(), points[1].second.toFloat()),
-          ShapePoint(x.toFloat(), y.toFloat()),
-          (tolerance + item.width() / 2.0).toFloat(),
-        )
-      }
       when (item.type()) {
         "line" -> distanceToSegment(x, y, points[0], points.getOrElse(1) { points[0] }) <=
           tolerance + item.width() / 2.0
@@ -201,48 +188,6 @@ internal object PdfAnnotationClipboard {
     return JsonArray(page.mapIndexed { itemIndex, item ->
       if (itemIndex == index) updated else item
     })
-  }
-
-  /** Applies one color to mixed freehand ordinals and native page indexes. */
-  fun updateSelectedColors(
-    page: JsonArray,
-    selectedFreehandIndices: Set<Int>,
-    selectedAnnotationIndices: Set<Int>,
-    color: String,
-  ): JsonArray? {
-    if (selectedFreehandIndices.isEmpty() && selectedAnnotationIndices.isEmpty()) return null
-    val freehandCount = page.count { element ->
-      val type = (element as? JsonObject)?.type()
-      type == "pen" || type == "highlight"
-    }
-    if (selectedFreehandIndices.any { it !in 0 until freehandCount }) return null
-    if (selectedAnnotationIndices.any { index ->
-        val item = page.getOrNull(index) as? JsonObject ?: return@any true
-        item.type() in setOf("pen", "highlight") || !isSupported(item)
-      }
-    ) return null
-
-    val selectedColor = color.lowercase()
-    val updated = mutableListOf<JsonElement>()
-    var freehandOrdinal = 0
-    page.forEachIndexed { index, element ->
-      val item = element as? JsonObject
-      val type = item?.type()
-      val isFreehand = type == "pen" || type == "highlight"
-      val selected = if (isFreehand) {
-        selectedFreehandIndices.contains(freehandOrdinal++ )
-      } else {
-        index in selectedAnnotationIndices
-      }
-      if (selected && item != null) {
-        val existingColor = (item["color"] as? JsonPrimitive)?.content
-        updated += if (existingColor?.equals(selectedColor, ignoreCase = true) == true) item
-          else JsonObject(item + ("color" to JsonPrimitive(selectedColor)))
-      } else {
-        updated += element
-      }
-    }
-    return if (updated == page) page else JsonArray(updated)
   }
 
   /**
@@ -395,25 +340,12 @@ internal object PdfAnnotationClipboard {
   }
 }
 
-internal data class PdfAnnotationHistoryRestore(
-  val page: JsonArray,
-  val orderContext: JsonArray,
-  /** Whether the edit being replayed changes both the annotation and ink layers. */
-  val includesFreehand: Boolean,
-)
-
 /** In-memory undo/redo snapshots isolated by project identity and document page. */
 internal class PdfAnnotationEditHistory(private val maxEntries: Int = 80) {
-  private data class Snapshot(
-    val page: JsonArray,
-    val orderContext: JsonArray,
-    val includesFreehand: Boolean,
-  )
-
   private data class PageState(
-    val undo: ArrayDeque<Snapshot> = ArrayDeque(),
-    val redo: ArrayDeque<Snapshot> = ArrayDeque(),
-    var current: Snapshot,
+    val undo: ArrayDeque<JsonArray> = ArrayDeque(),
+    val redo: ArrayDeque<JsonArray> = ArrayDeque(),
+    var current: JsonArray,
   )
 
   private val pages = mutableMapOf<Pair<String, Int>, PageState>()
@@ -424,73 +356,38 @@ internal class PdfAnnotationEditHistory(private val maxEntries: Int = 80) {
     existing.forEach { (key, state) -> mapping[key.second]?.let { pages[projectId to it] = state } }
   }
 
-  fun record(
-    projectId: String,
-    page: Int,
-    before: JsonArray,
-    after: JsonArray,
-    includeFreehand: Boolean = false,
-  ): Boolean {
+  fun record(projectId: String, page: Int, before: JsonArray, after: JsonArray) {
     require(projectId.isNotBlank() && page >= 1)
-    val historyBefore = if (includeFreehand) before else AnnotationPageMerger.annotationHistorySnapshot(before)
-    val historyAfter = if (includeFreehand) after else AnnotationPageMerger.annotationHistorySnapshot(after)
-    val sameContent = if (includeFreehand) {
-      AnnotationPageMerger.samePageContent(historyBefore, historyAfter)
-    } else {
-      AnnotationPageMerger.sameAnnotationLayer(historyBefore, historyAfter)
-    }
-    if (sameContent) return false
+    if (before == after) return
     val key = projectId to page
-    val state = pages.getOrPut(key) { PageState(current = Snapshot(historyBefore, before, includesFreehand = false)) }
-    val currentMatches = if (includeFreehand) {
-      AnnotationPageMerger.samePageContent(state.current.page, historyBefore)
-    } else {
-      AnnotationPageMerger.sameAnnotationLayer(state.current.page, historyBefore)
-    }
-    if (!currentMatches) {
+    val state = pages.getOrPut(key) { PageState(current = before) }
+    if (state.current != before) {
       state.undo.clear()
       state.redo.clear()
-      state.current = Snapshot(historyBefore, before, includesFreehand = false)
+      state.current = before
     }
-    state.undo.addLast(Snapshot(historyBefore, before, state.current.includesFreehand))
+    state.undo.addLast(before)
     while (state.undo.size > maxEntries) state.undo.removeFirst()
     state.redo.clear()
-    state.current = Snapshot(historyAfter, after, includesFreehand = includeFreehand)
-    return true
+    state.current = after
   }
 
-  fun undo(projectId: String, page: Int): JsonArray? = undoWithContext(projectId, page)?.page
-
-  fun undoWithContext(projectId: String, page: Int): PdfAnnotationHistoryRestore? {
+  fun undo(projectId: String, page: Int): JsonArray? {
     val state = pages[projectId to page] ?: return null
     if (state.undo.isEmpty()) return null
     state.redo.addLast(state.current)
-    val actionIncludesFreehand = state.current.includesFreehand
     state.current = state.undo.removeLast()
-    return PdfAnnotationHistoryRestore(
-      page = state.current.page,
-      orderContext = state.current.orderContext,
-      includesFreehand = actionIncludesFreehand,
-    )
+    return state.current
   }
 
-  fun redo(projectId: String, page: Int): JsonArray? = redoWithContext(projectId, page)?.page
-
-  fun redoWithContext(projectId: String, page: Int): PdfAnnotationHistoryRestore? {
+  fun redo(projectId: String, page: Int): JsonArray? {
     val state = pages[projectId to page] ?: return null
     if (state.redo.isEmpty()) return null
     state.undo.addLast(state.current)
     state.current = state.redo.removeLast()
-    return PdfAnnotationHistoryRestore(
-      page = state.current.page,
-      orderContext = state.current.orderContext,
-      includesFreehand = state.current.includesFreehand,
-    )
+    return state.current
   }
 
   fun canUndo(projectId: String, page: Int): Boolean = pages[projectId to page]?.undo?.isNotEmpty() == true
   fun canRedo(projectId: String, page: Int): Boolean = pages[projectId to page]?.redo?.isNotEmpty() == true
-  fun current(projectId: String, page: Int): JsonArray? = pages[projectId to page]?.current?.let { snapshot ->
-    if (snapshot.includesFreehand) snapshot.orderContext else snapshot.page
-  }
 }

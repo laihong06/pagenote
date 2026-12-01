@@ -136,7 +136,9 @@ class NoteSelectionReviewActivityTest {
 
   private fun invokeSelectionReview() {
     val commandTag = "reader_menu_command_selection_to_annotation"
-    revealReaderMenuCommand(composeRule, "word_editing", "selection_to_annotation")
+    if (composeRule.onAllNodesWithTag(commandTag).fetchSemanticsNodes().isEmpty()) {
+      composeRule.onNodeWithTag("reader_menu_trigger").performClick()
+    }
     composeRule.waitUntil(timeoutMillis = 10_000) {
       composeRule.onAllNodesWithTag(commandTag).fetchSemanticsNodes().isNotEmpty()
     }

@@ -19,9 +19,8 @@
 
 ![Windows 退出专注模式后返回笔记](images/fullscreen-transition/returned-to-note.png)
 
-示例：[原生 Markdown](../../../../examples/markdown-s-native.md)。所有示例和临时配置位于仓库 tmp 内，不覆盖已有笔记。
-
 示例：[原生 Markdown](../../../examples/markdown-s-native.md)。演示脚本的临时项目和配置位于仓库 tmp 内，不覆盖已有笔记。
+
 ![原生 SVG](images/markdown-native/native-svg.png)
 
 ![原生 Canvas](images/markdown-native/native-canvas.png)

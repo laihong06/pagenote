@@ -123,13 +123,14 @@ try {
   assert.ok(copiedSkill.includes('page-notes://prompts/index'));
   assert.ok(copiedSkill.includes('tag-edit'));
   assert.ok(await w.locator('.titlebar').isHidden());
-  assert.ok(await w.locator('.note-pane .pane-footer #saveStatus').isVisible());
+  await w.locator('#bookshelf').waitFor({ state: 'visible' });
   assert.ok(await w.locator('#helpButton').isHidden());
   await w.evaluate(() => window.pageNotes.menuAction('newProject'));
   await w.locator('#newName').fill('新的学习项目');
   await w.locator('#newConfirm').click();
   await w.locator('#newConfirm').waitFor({ state: 'hidden' });
   await w.locator('.document-sheet').first().waitFor();
+  assert.ok(await w.locator('.note-pane .pane-footer #saveStatus').isVisible());
   assert.ok(
     (
       await w.evaluate(() => window.pageNotes.getState())

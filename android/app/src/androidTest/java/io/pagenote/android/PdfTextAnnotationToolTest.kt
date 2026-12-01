@@ -30,10 +30,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.Before
-import org.junit.After
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.flow.first
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
@@ -42,20 +38,6 @@ import java.io.ByteArrayOutputStream
 class PdfTextAnnotationToolTest {
   @get:Rule
   val composeRule = createAndroidComposeRule<MainActivity>()
-  private var previousReaderSettings: ReaderSettings? = null
-
-  @Before
-  fun useSinglePageViewportForAnnotationGestures() = runBlocking {
-    val store = readerSettingsStore(composeRule.activity)
-    previousReaderSettings = store.settings.first()
-    store.save(requireNotNull(previousReaderSettings).copy(continuousPdfScrolling = false))
-  }
-
-  @After
-  fun restoreReaderSettings() = runBlocking {
-    previousReaderSettings?.let { readerSettingsStore(composeRule.activity).save(it) }
-    Unit
-  }
 
   private val resolver get() = InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
   private val treeUri: Uri
@@ -155,8 +137,19 @@ class PdfTextAnnotationToolTest {
   }
 
   private fun handwritingCommand(id: String) = run {
-    revealReaderMenuCommand(composeRule, "handwriting", id)
-    composeRule.onNodeWithTag("reader_menu_command_$id").performScrollTo()
+    val tag = "reader_menu_command_$id"
+    if (composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) {
+      val collapsed = composeRule.onAllNodesWithTag("reader_menu_sidebar_collapsed").fetchSemanticsNodes()
+      if (collapsed.isNotEmpty()) {
+        composeRule.onNodeWithTag("reader_menu_group_handwriting").performClick()
+      } else {
+        composeRule.onNodeWithTag("reader_menu_trigger").performClick()
+      }
+    }
+    composeRule.waitUntil(timeoutMillis = 10_000) {
+      composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onNodeWithTag(tag).performScrollTo()
   }
 
   private fun attachProject(

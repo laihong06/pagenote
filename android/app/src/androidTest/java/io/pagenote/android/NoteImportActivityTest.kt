@@ -102,9 +102,6 @@ class NoteImportActivityTest {
     }
     composeRule.onNodeWithTag("note_tab_edit").assertIsSelected()
 
-    composeRule.waitUntil(timeoutMillis = 10_000) {
-      NotePage.pageAt(noteStore.read(), 1) == appendedText
-    }
     val beforeConfirmationCancel = noteStore.read()
     importCommand().performClick()
     awaitPickerRequest(pending).callback(NoteImportSafTestProvider.uri("backup.json"))
@@ -125,7 +122,7 @@ class NoteImportActivityTest {
     composeRule.waitUntil(timeoutMillis = 10_000) {
       session.noteStatus.value == composeRule.activity.getString(R.string.reader_menu_import_invalid_backup)
     }
-    assertEquals(beforeConfirmationCancel, noteStore.read())
+    assertEquals(imported, noteStore.read())
 
     importCommand().performClick()
     val staleRequest = awaitPickerRequest(pending)
@@ -134,13 +131,26 @@ class NoteImportActivityTest {
     composeRule.waitUntil(timeoutMillis = 10_000) {
       session.noteStatus.value == composeRule.activity.getString(R.string.reader_menu_import_stale)
     }
-    assertEquals(beforeConfirmationCancel, noteStore.read())
+    assertEquals(imported, noteStore.read())
     assertEquals(project.manifest.id, session.project.value?.manifest?.id)
   }
 
   private fun importCommand() = run {
-    revealReaderMenuCommand(composeRule, "file", "import_notes")
-    composeRule.onNodeWithTag("reader_menu_command_import_notes").assertIsEnabled().performScrollTo()
+    val tag = "reader_menu_command_import_notes"
+    if (composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) {
+      val collapsed = composeRule.onAllNodesWithTag("reader_menu_sidebar_collapsed").fetchSemanticsNodes()
+      if (collapsed.isNotEmpty()) {
+        composeRule.onNodeWithTag("reader_menu_group_file").performClick()
+      } else if (composeRule.onAllNodesWithTag("reader_menu_group_file").fetchSemanticsNodes().isNotEmpty()) {
+        composeRule.onNodeWithTag("reader_menu_group_file").performScrollTo()
+      } else {
+        composeRule.onNodeWithTag("reader_menu_trigger").performClick()
+      }
+    }
+    composeRule.waitUntil(timeoutMillis = 10_000) {
+      composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onNodeWithTag(tag).assertIsEnabled().performScrollTo()
   }
 
   private fun awaitPickerRequest(pending: AtomicReference<PickerRequest?>): PickerRequest {

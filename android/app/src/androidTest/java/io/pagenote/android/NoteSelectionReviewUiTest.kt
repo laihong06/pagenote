@@ -158,7 +158,6 @@ class NoteSelectionReviewUiTest {
       }
     }
 
-    composeRule.onNodeWithTag("reader_menu_tab_tools").performClick()
     composeRule.waitUntil(timeoutMillis = 5_000) {
       composeRule.onAllNodesWithTag("reader_menu_command_selection_to_annotation")
         .fetchSemanticsNodes().isNotEmpty()
@@ -259,8 +258,6 @@ class NoteSelectionReviewUiTest {
     }
 
     composeRule.setContent { showDisabledReason(disabledReason) }
-    composeRule.onNodeWithTag("reader_menu_tab_tools").performClick()
-    composeRule.onNodeWithTag("reader_menu_reason_selection_to_annotation").performClick()
     composeRule.onNodeWithText(disabledReason).assertIsDisplayed()
   }
 

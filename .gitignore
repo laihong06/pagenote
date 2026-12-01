@@ -30,6 +30,9 @@ tests/project-*/
 tests/launch-*/
 tests/box-tag-*/
 tests/ai-workspace-*/
+tests/word-reviews-*/
+tests/word-prototype-*/
+tests/webdriver-probe-*/
 tests/*.png
 tests/*results*.json
 tests/*.log
