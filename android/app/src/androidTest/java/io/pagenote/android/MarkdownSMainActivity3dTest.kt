@@ -8,7 +8,6 @@ import android.view.View
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.lifecycle.ViewModelProvider
@@ -68,7 +67,6 @@ class MarkdownSMainActivity3dTest {
     compose.waitUntil(10_000) { MarkdownSBlockParser.parse(session.noteDraft.value).single().parseResult.state!!.angle != null }
     val savedDraft = session.noteDraft.value
     val savedAngle = MarkdownSBlockParser.parse(savedDraft).single().parseResult.state!!.angle!!
-    compose.onNodeWithText(compose.activity.getString(R.string.save)).performSemanticsAction(SemanticsActions.OnClick)
     val project = ProjectDocumentOpener(resolver).open(treeUri)
     val store = ProjectNoteStore(resolver, project.notesUri)
     compose.waitUntil(10_000) { NotePage.pageAt(store.read(), 1) == savedDraft }

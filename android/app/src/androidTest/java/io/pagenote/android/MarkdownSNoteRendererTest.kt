@@ -13,7 +13,6 @@ import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -288,28 +287,44 @@ class MarkdownSNoteRendererTest {
     val project = ProjectDocumentOpener(testResolver).open(treeUri)
     val noteStore = ProjectNoteStore(testResolver, project.notesUri)
     val draft = mutableStateOf(page)
+    val saved = mutableStateOf(page)
     val screenshotDir = File(targetActivity.getExternalFilesDir(null), "markdowns-evidence").apply { mkdirs() }
+
+    fun saveDraft(): Boolean {
+      val latest = noteStore.read()
+      val currentDraft = draft.value
+      val changed = PageNoteEditor.replacePage(
+        latestMarkdown = latest,
+        page = 1,
+        replacement = currentDraft,
+        expectedRevision = PageNotes.revision(saved.value),
+      ).markdown
+      noteStore.write(changed, expectedOriginal = latest)
+      saved.value = currentDraft
+      return true
+    }
 
     fun showNotePanel() {
       composeRule.setContent {
+        AutomaticNoteSave(
+          projectKey = treeUri.toString(),
+          page = 1,
+          draft = draft.value,
+          savedText = saved.value,
+          visible = true,
+          writable = true,
+          saving = false,
+          onSave = ::saveDraft,
+        )
         NotePanel(
           page = 1,
           markdown = draft.value,
-          dirty = draft.value != page,
+          dirty = draft.value != saved.value,
           writable = true,
           saving = false,
           status = null,
           onMarkdownChange = { draft.value = it },
-          onSave = {
-            val latest = noteStore.read()
-            val changed = PageNoteEditor.replacePage(
-              latestMarkdown = latest,
-              page = 1,
-              replacement = draft.value,
-              expectedRevision = PageNotes.revision(page),
-            ).markdown
-            noteStore.write(changed, expectedOriginal = latest)
-          },
+          onSave = { saveDraft() },
           onReload = {},
           animationEnabled = false,
         )
@@ -367,7 +382,6 @@ class MarkdownSNoteRendererTest {
     ).close()
     after.recycle()
 
-    composeRule.onNodeWithText(composeRule.activity.getString(R.string.save)).performClick()
     composeRule.waitUntil(10_000) { NotePage.pageAt(noteStore.read(), 1) == savedDraft }
     val reopenedProject = ProjectDocumentOpener(testResolver).open(treeUri)
     val reopenedNotes = ProjectNoteStore(testResolver, reopenedProject.notesUri).read()
