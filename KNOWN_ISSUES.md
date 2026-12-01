@@ -4,6 +4,8 @@ Windows v1.0 已由发起人批准正式发布，macOS 仍为测试版。以下�
 
 | 项目 | 状态与后续处理 |
 |---|---|
+| Android 连续阅读与参考笔迹 | API 34 横屏模拟器验证了按视口中心切页、草稿恢复、代表性识形及套索／橡皮操作；实体笔、真机性能、跨进程恢复及桌面读写往返仍待验证。[整合记录](docs/android/BRANCH-INTEGRATION-2026-11-14.md) |
+| Android 原生 Markdown S 实验 | 原生 Canvas 和 Filament 实验限于 genetic-lab 声明块；真实设备 GPU、深色主题与辅助功能仍待验证。[范围与证据](docs/android/guide/markdown-s.md) |
 | Markdown S 原生作品实验 | 已实现遗传算法模板及声明式数据保存，不是任意 HTML／JS 自动转换器。Windows 源码运行交互和项目重开已验证；本轮 Mac 实机、生产安装包、长期 CPU／内存／显存及全部触摸场景未验收。旧沙盒仅保留兼容，不等同原生组件能力。 |
 | Windows 主机上的 Android JVM DataStore 测试 | 2026-10-23 布局预览验收中，345 项应用 JVM 测试通过 342 项；`AgentPromptCustomizationTest` 两项及 `RecentProjectsStoreTest` 一项在 DataStore 重开文件时失败，切换 D 盘临时目录仍复现。2026-11-06 的 Linux CI 也在相同的 DataStore 活跃文件检查处失败；相关测试现等待旧作用域完全关闭后再重开，本机相关测试通过，Linux CI 及 Windows 主机仍需复测。此前 5 项工具栏 Android 14 模拟器测试通过。 |
 | 历史长测约 54 分钟时窗口关闭 | 原因未明；重开后已保存内容恢复。历史中断不记作一小时通过，保留后续排查。 |
