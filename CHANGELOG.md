@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Show failed save requests when the desktop note-conflict or consecutive-reading regression fails. / 连续阅读和笔记冲突回归失败时显示保存请求的诊断信息。
+
 - Record the Windows, macOS and Linux conflict dialog before the repair, after the repair and after reloading the saved note. / 记录 Windows、macOS 和 Linux 的保存冲突修复前后及重新载入结果。
 
 - Restore the note-save conflict dialog so users can compare their recovered draft with the saved note and reload the saved copy. / 恢复笔记保存冲突对话框，可对照恢复草稿与已保存内容，并重新载入已保存版本。

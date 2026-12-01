@@ -25,8 +25,36 @@ const app = await electron.launch({
   },
   timeout: 40000,
 });
+const saveFailures = [];
 try {
   const w = await app.firstWindow();
+  w.on('response', (response) => {
+    const pathname = new URL(response.url()).pathname;
+    if (
+      !response.ok() &&
+      /\/api\/(?:documents\/[^/]+\/notes\/\d+|projects\/[^/]+\/sync)$/.test(
+        pathname,
+      )
+    ) {
+      saveFailures.push(
+        response
+          .text()
+          .then((body) => ({ pathname, status: response.status(), body }))
+          .catch(() => ({ pathname, status: response.status() })),
+      );
+    }
+  });
+  w.on('requestfailed', (request) => {
+    if (
+      request.method() === 'PUT' &&
+      /\/notes\/\d+$/.test(new URL(request.url()).pathname)
+    ) {
+      saveFailures.push({
+        method: request.method(),
+        error: request.failure()?.errorText,
+      });
+    }
+  });
   // Keep the full footer controls visible on small CI desktops.
   await app.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0].setSize(1600, 1000),
@@ -198,6 +226,12 @@ try {
   console.log(
     'PASS continuous PDF/Markdown; midpoint in both directions; unsaved notes; smooth buttons; centered small-page zoom; pointer-anchored full-page zoom.',
   );
+} catch (error) {
+  console.error(
+    'Note save failures during reading:',
+    await Promise.all(saveFailures),
+  );
+  throw error;
 } finally {
   await app.close();
 }
