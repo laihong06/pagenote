@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Record paired macOS AppKit AI settings captures around the beta sync. / 补充 macOS 测试线同步前后的原生 AI 设置对照。
+
 - Verify the native Markdown components, existing preview lifecycle and AppKit settings on the macOS beta resubmission, and record real renderer captures. / 在 macOS 补交版本上验证原生 Markdown 组件、既有预览生命周期及 AppKit 设置，补充逐模块实机截图。
 
 - Sync the production parser dependency updates previously merged in shared PR #34. / 同步共享 PR #34 中已合并的生产环境解析依赖更新。

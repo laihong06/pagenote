@@ -1,0 +1,17 @@
+{
+  "medium": "Unmodified AppKit window screenshot via screencapture -l, no shadow",
+  "macos": "26.5.1",
+  "build": "25F80",
+  "machine": "arm64",
+  "dimensions": {
+    "width": 1520,
+    "height": 1316
+  },
+  "captureTime": "2026-12-01T15:51:02.834Z",
+  "sourceCommit": "c3ab4880efd733421620089e5be72f46f9dcb018",
+  "sourceStatus": "clean",
+  "electron": "44.7.2",
+  "theme": "light",
+  "locale": "zh-CN",
+  "sample": "isolated app profile, default system prompt, no account or external model"
+}

@@ -21,3 +21,12 @@
 ![Mac 原生 AI 设置中的表达与交互模块](images/current/native-ai-settings.jpg)
 
 这些画面验证设置入口与模块显示；没有执行真实模型请求、验证外部客户端连接或变更密钥。更多操作入口见[阅读与修改意见](reading.md#画笔与修改意见)。
+
+## macOS 测试线补交前后
+
+在同一台 macOS 26.5.1（25F80）Apple Silicon Mac 的 PageNote 原生设置中打开 AI 页，使用两个独立的空白测试配置，均选中默认系统提示词。设置窗 1520×1316，Retina 2×，浅色中文，Electron 44.7.2。截图为原始 AppKit 窗口。
+
+- [改前设置窗](images/appkit-settings-resubmission/before.png)来自上游 macos/beta 基线 f5e4b70。[运行来源](images/appkit-settings-resubmission/before.json)
+- [改后设置窗](images/appkit-settings-resubmission/after.png)来自补交源码 c3ab488，显示新增的初次生成、按意见修改和临时问答共用教学与表达模块的说明；工具栏和按钮位置一致。[运行来源](images/appkit-settings-resubmission/after.json)
+
+前文的“表达与交互”单独选中图来自共享源码 6388245。此次复验打开了实际设置窗，未操作该模块的编辑、保存或重开。
