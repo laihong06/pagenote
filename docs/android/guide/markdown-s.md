@@ -1,5 +1,7 @@
 # Android 原生 Markdown S（实验性）
 
+[Android beta 补交的八章运行图、原笔记保存复验及环境](images/markdown-s/android-beta-resubmission/README.md)。下文保留各阶段的原始采集记录。
+
 ## 实现阶段与范围
 
 - 里程碑：M4 的 Android 专项原型与基础交互验收；不是 Markdown S 总体 M4 交付，也不代表已发布。

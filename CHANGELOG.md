@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Add separate Android runtime evidence for Canvas and Filament in the native Markdown S lab. / 补充 Android 原生 Markdown S 实验的 Canvas 和 Filament 独立运行证据。
+
 - Exercise the Android native lab’s on-disk state with the existing automatic save flow in instrumentation tests. / Android 原生遗传实验的设备测试改用现有自动保存流程验证文件落盘。
 
 - Keep the Android interaction designs and development notes on the Android beta integration branch. / 将 Android 交互设计和开发记录随 Android beta 一并提交。
