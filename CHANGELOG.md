@@ -179,6 +179,8 @@
 
 - Add a manual cloud-to-draft Mac upload workflow that verifies the successful CI commit, exact beta tag, draft status and package checksums. It never publishes a release or replaces published files. / 增加云端直传草稿发布流程，核对 CI 提交、Beta 标签和校验值，不自动公开发布、不替换已发布文件。
 
+- Record and verify the four completed task branch tips and their recovery tags on the fork in `docs/BRANCH-ARCHIVE-2026-11-06.json`. / 登记四条已完工任务分支的提交和 fork 恢复标签，并核对清单中的四组记录。仅更新归档文档。
+
 ## 1.1.0-beta.4 — 2026-10-17
 
 - Keep the Windows executable-name override off macOS: electron-builder uses it for the entire app bundle name. Mac beta now builds as pagenote Beta.app with a matching binary path, alongside stable pagenote.app. / Windows 的可执行文件名覆盖不再影响 Mac；Mac 测试版正确生成独立的 pagenote Beta.app，避免与正式应用重名。
