@@ -22,7 +22,7 @@ PageNote 将课件与逐页笔记并排显示。Mac 版复用部分桌面逻辑�
 
 ## Mac 截图与验证状态
 
-本轮 Mac 实机截图尚未补齐；不展示 Windows 图片代替。最近共享 CI 在旧沙盒窗口最小化断言失败，后续原生作品流程未执行，因此不宣称最新共享源码已在 Mac 全部通过。
+查看[完整窗口和 AppKit 设置](guide/capture.md)、[原生作品编号操作](guide/markdown-s.md)及[快速退出全屏的前后对照](guide/fullscreen-transition.md)。每组图片均记录运行源码与环境；安装包验证和维护者布局审查待完成。
 
 ## 教程与版本记录
 

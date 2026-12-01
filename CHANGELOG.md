@@ -2,6 +2,10 @@
 
 ## Unreleased / 尚未发布
 
+- Sync the production parser dependency updates previously merged in shared PR #34. / 同步共享 PR #34 中已合并的生产环境解析依赖更新。
+
+- Sync the macOS beta runtime with shared AI teaching modules, native Markdown S and fullscreen recovery, and desktop ink autosave recovery. Add AppKit and native renderer interaction evidence for macOS. / macOS 测试线同步共享 AI 教学模块、原生 Markdown S 与全屏返回修复、桌面笔迹自动保存恢复，并补充 AppKit 和原生组件的实机交互证据。
+
 - macOS 分支使用本系统专属 README，分别说明界面、操作、功能、截图缺口和独立下载。本次仅文档／维护元数据整理，不导入新共享运行代码，不更新发行版本或制品。
 
 - Document Markdown S v1 architecture, compatible fenced syntax, engine integration milestones, isolation and lifecycle boundaries, cross-platform fallback, screenshot review and acceptance cases. Link contributor instructions; this documentation does not validate or release the existing prototype. / 新增 Markdown S 架构、格式、具体实施指导与验收文件，明确源码保真、引擎接入、平台降级、真实截图和放行要求；仅文档交付，不宣称原型已通过或已发布。
