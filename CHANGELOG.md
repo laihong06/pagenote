@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Verify Android native lab state after reopening from the bookshelf and recreating the phone reader. / 验证 Android 原生遗传实验从书架重开、手机阅读器重建后的状态恢复。
+
 - Add separate Android runtime evidence for Canvas and Filament in the native Markdown S lab. / 补充 Android 原生 Markdown S 实验的 Canvas 和 Filament 独立运行证据。
 
 - Exercise the Android native lab’s on-disk state with the existing automatic save flow in instrumentation tests. / Android 原生遗传实验的设备测试改用现有自动保存流程验证文件落盘。

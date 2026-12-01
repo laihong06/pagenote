@@ -41,6 +41,7 @@ internal fun openFixtureProjectFromBookshelf(
   composeRule: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>,
   treeUri: Uri,
   projectName: String,
+  expandMenu: Boolean = true,
 ) {
   val activity = composeRule.activity
   val alreadyInReader = composeRule.onAllNodesWithTag("reader_page_status").fetchSemanticsNodes().isNotEmpty()
@@ -60,6 +61,7 @@ internal fun openFixtureProjectFromBookshelf(
     composeRule.onNodeWithTag(bookTag).performClick()
     waitForTaggedNode(composeRule, "reader_page_status", 30_000)
   }
+  if (!expandMenu) return
   if (composeRule.onAllNodesWithTag("reader_menu_sidebar_collapsed").fetchSemanticsNodes().isNotEmpty()) {
     composeRule.onNodeWithTag("reader_menu_expand").performClick()
   } else if (composeRule.onAllNodesWithTag("reader_menu_trigger").fetchSemanticsNodes().isNotEmpty()) {

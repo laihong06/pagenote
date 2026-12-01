@@ -44,16 +44,14 @@ class MarkdownSMainActivity3dTest {
       putByteArray(ExistingProjectSafTestProvider.EXTRA_REVIEWS, "[]".toByteArray())
     })
 
-    openFixtureProjectFromBookshelf(compose, treeUri, projectName)
+    openFixtureProjectFromBookshelf(compose, treeUri, projectName, expandMenu = false)
     val session = ViewModelProvider(compose.activity)[ReaderSessionViewModel::class.java]
     compose.waitUntil(15_000) { session.noteDraft.value.contains("3d-reopen") }
-    compose.waitUntil(15_000) { compose.activity.window.decorView.findViewWithTag<View>("note_markdown_editor") != null }
-    compose.waitForIdle()
-    compose.onNodeWithTag("note_tab_preview").performSemanticsAction(SemanticsActions.OnClick)
+    openNotePreview()
     compose.waitUntil(15_000) { findScene() != null }
-    val scene = checkNotNull(findScene())
     compose.runOnIdle {
       val reader = checkNotNull(compose.activity.window.decorView.findViewWithTag<MarkdownSNoteRenderer>("markdown_s_native_reader"))
+      val scene = checkNotNull(reader.findViewWithTag<MarkdownSChromosomeSceneView>("markdowns_three_scene"))
       val rect = Rect(0, 0, scene.width, scene.height)
       reader.offsetDescendantRectToMyCoords(scene, rect)
       reader.scrollTo(0, rect.top)
@@ -85,26 +83,23 @@ class MarkdownSMainActivity3dTest {
     assertTrue(reopened.contains("前文") && reopened.contains("后文"))
     val reopenedSession = ViewModelProvider(compose.activity)[ReaderSessionViewModel::class.java]
     compose.waitUntil(15_000) { reopenedSession.noteDraft.value == savedDraft }
-    compose.onNodeWithTag("note_tab_preview").performSemanticsAction(SemanticsActions.OnClick)
+    openNotePreview()
     compose.waitUntil(15_000) { findScene() != null }
-    if (compose.onAllNodesWithTag("reader_menu_collapse").fetchSemanticsNodes().isNotEmpty()) {
-      compose.onNodeWithTag("reader_menu_collapse").performSemanticsAction(SemanticsActions.OnClick)
-    }
-    val reopenedScene = checkNotNull(findScene())
-    assertEquals(savedAngle, reopenedScene.rotationAngle(), 0.000001)
     SystemClock.sleep(1_500)
     val beforeScroll = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
     val readerBounds = Rect()
     compose.runOnIdle {
       val reader = checkNotNull(compose.activity.window.decorView.findViewWithTag<MarkdownSNoteRenderer>("markdown_s_native_reader"))
       reader.getGlobalVisibleRect(readerBounds)
+      val reopenedScene = checkNotNull(reader.findViewWithTag<MarkdownSChromosomeSceneView>("markdowns_three_scene"))
+      assertEquals(savedAngle, reopenedScene.rotationAngle(), 0.000001)
       val rect = Rect(0, 0, reopenedScene.width, reopenedScene.height)
       reader.offsetDescendantRectToMyCoords(reopenedScene, rect)
       reader.scrollTo(0, rect.top)
     }
     SystemClock.sleep(2_000)
     val visibleScene = Rect()
-    compose.runOnIdle { assertTrue(reopenedScene.getGlobalVisibleRect(visibleScene)) }
+    compose.runOnIdle { assertTrue(checkNotNull(findScene()).getGlobalVisibleRect(visibleScene)) }
     val downAt = SystemClock.uptimeMillis()
     val y = visibleScene.exactCenterY()
     val x1 = visibleScene.left + visibleScene.width() * 0.75f
@@ -141,6 +136,7 @@ class MarkdownSMainActivity3dTest {
     }
     compose.waitUntil(5_000) { readerAfterDrag.scrollY < scrollBeforeVertical }
     compose.runOnIdle {
+      val reopenedScene = checkNotNull(readerAfterDrag.findViewWithTag<MarkdownSChromosomeSceneView>("markdowns_three_scene"))
       val rect = Rect(0, 0, reopenedScene.width, reopenedScene.height)
       readerAfterDrag.offsetDescendantRectToMyCoords(reopenedScene, rect)
       readerAfterDrag.scrollTo(0, rect.top)
@@ -149,20 +145,36 @@ class MarkdownSMainActivity3dTest {
     val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
     var samples = 0
     var changed = 0
-    for (y in (readerBounds.top - 700).coerceAtLeast(300) until readerBounds.top - 80 step 12) {
-      for (x in readerBounds.left + 30 until readerBounds.right - 30 step 12) {
+    val outsidePreview = if (readerBounds.left > bitmap.width / 4) {
+      Rect(readerBounds.left - bitmap.width / 4, readerBounds.top + 50, readerBounds.left - 50, readerBounds.bottom - 50)
+    } else {
+      Rect(readerBounds.left + 30, (readerBounds.top - 240).coerceAtLeast(100), readerBounds.right - 30, readerBounds.top - 50)
+    }
+    for (y in outsidePreview.top until outsidePreview.bottom step 12) {
+      for (x in outsidePreview.left until outsidePreview.right step 12) {
         samples++
         if (beforeScroll.getPixel(x, y) != bitmap.getPixel(x, y)) changed++
       }
     }
     beforeScroll.recycle()
-    assertTrue("滚动笔记不应覆盖上方文档区域：$changed/$samples 像素变化", samples > 0 && changed < samples / 20)
+    assertTrue("滚动笔记不应覆盖预览外的阅读区域：$changed/$samples 像素变化", samples > 0 && changed < samples / 20)
     val screenshot = File(compose.activity.getExternalFilesDir(null), "main-activity-3d.png")
     screenshot.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
     InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
       "cp ${screenshot.absolutePath} /data/local/tmp/pagenote-main-activity-3d.png",
     ).close()
+  }
+
+  private fun openNotePreview() {
+    compose.waitUntil(15_000) {
+      compose.onAllNodesWithTag("reader_show_note").fetchSemanticsNodes().isNotEmpty() ||
+        compose.onAllNodesWithTag("note_tab_preview").fetchSemanticsNodes().isNotEmpty()
+    }
+    if (compose.onAllNodesWithTag("reader_show_note").fetchSemanticsNodes().isNotEmpty()) {
+      compose.onNodeWithTag("reader_show_note").performSemanticsAction(SemanticsActions.OnClick)
+    }
+    compose.onNodeWithTag("note_tab_preview").performSemanticsAction(SemanticsActions.OnClick)
   }
 
   private fun findScene(): MarkdownSChromosomeSceneView? =

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 手机主阅读器仪器用例按现有入口打开笔记预览，复验自动落盘、Activity 重建、回书架重开、旋转和纵向滚动。
+
 - 增加 Android 14 模拟器的 [Canvas 八章与 Filament 运行证据](guide/images/markdown-s/android-beta-resubmission/README.md)，记录互动、自动保存读回及测试源码来源。
 
 - Markdown S 设备测试改为验证自动保存后的原 Markdown 文件及重开恢复，覆盖实际的保存入口。
