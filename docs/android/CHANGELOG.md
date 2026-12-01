@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 汇集 Android 阅读器、原生实验、参考识形和连续翻页的阶段设计，保留其原提交上下文。
+
 - 保留 11 月 11 日的[参考笔迹实现分析](research/reference-ink-analysis-2026-11-11.md)，补记遗传实验的三维预览裁剪、场景复用、前后台旋转和阅读器手势行为。原运行记录见 [Markdown S 专项](guide/markdown-s.md)。
 
 - 将 Android 参考笔迹、连续翻页、全页设置与保存队列整合成果补交到上游 Android beta；保留 #28 的历史记录和原运行证据。开发版本及公开 APK 不变。

@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Keep the Android interaction designs and development notes on the Android beta integration branch. / 将 Android 交互设计和开发记录随 Android beta 一并提交。
+
 - Preserve the Android reference ink analysis with the platform's development documentation. / 将 Android 参考笔迹分析随平台开发文档保留。
 
 - Integrate continuous Android PDF reading, reference ink tools, recoverable page saves, and the experimental native Markdown S genetic lab into Android beta development sources. Keep the existing published APK and version. / Android beta 开发源码整合 PDF 连续阅读、参考笔迹工具、分页保存恢复及实验性的 Markdown S 原生遗传实验，保留已发布 APK 和版本。
