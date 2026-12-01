@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 保留 11 月 11 日的[参考笔迹实现分析](research/reference-ink-analysis-2026-11-11.md)，补记遗传实验的三维预览裁剪、场景复用、前后台旋转和阅读器手势行为。原运行记录见 [Markdown S 专项](guide/markdown-s.md)。
+
 - 将 Android 参考笔迹、连续翻页、全页设置与保存队列整合成果补交到上游 Android beta；保留 #28 的历史记录和原运行证据。开发版本及公开 APK 不变。
 
 - 校正 Android 功能表中 Markdown S 的范围：保留已实现的 genetic-lab 原生实验与 Filament 三维原型，区分任意执行围栏降级和历史手机截图来源；本轮不新增渲染验证或发行声明。
