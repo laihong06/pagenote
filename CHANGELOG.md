@@ -2,6 +2,8 @@
 
 ## Unreleased / 尚未发布
 
+- Retry briefly when Windows blocks atomic file replacement. A lock that persists leaves the existing file and staged write available for recovery. / Windows 短暂占用文件时自动重试原子替换。持续占用时保留原文件和待保存副本。
+
 - Show failed save requests when the desktop note-conflict or consecutive-reading regression fails. / 连续阅读和笔记冲突回归失败时显示保存请求的诊断信息。
 
 - Record the Windows, macOS and Linux conflict dialog before the repair, after the repair and after reloading the saved note. / 记录 Windows、macOS 和 Linux 的保存冲突修复前后及重新载入结果。
