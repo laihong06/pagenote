@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
 const { createReadStream, createWriteStream, constants } = require('node:fs');
 const { pipeline } = require('node:stream/promises');
+const { setTimeout: wait } = require('node:timers/promises');
 
 async function copyFileSafe(source, destination, flags = 0) {
   try {
@@ -20,15 +21,27 @@ async function copyFileSafe(source, destination, flags = 0) {
   }
 }
 
-// Prefer atomic replacement. Windows can reject rename with EXDEV in redirected
-// or encrypted profiles; keep a recovery copy before using copy-and-delete.
+// Prefer atomic replacement. A Windows file briefly held open may reject rename.
+const renameRetryDelays = [25, 50, 100, 200];
+
 async function moveFile(source, destination) {
-  try {
-    await fs.rename(source, destination);
-    return;
-  } catch (error) {
-    if (error.code !== 'EXDEV') throw error;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await fs.rename(source, destination);
+      return;
+    } catch (error) {
+      if (error.code === 'EXDEV') break;
+      const delay = renameRetryDelays[attempt];
+      if (
+        process.platform !== 'win32' ||
+        delay === undefined ||
+        !['EPERM', 'EBUSY'].includes(error.code)
+      )
+        throw error;
+      await wait(delay);
+    }
   }
+  // Keep a recovery copy when redirected or encrypted profiles require a copy.
   const backup = destination + '.replace-backup-' + randomUUID();
   let backedUp = false;
   try {

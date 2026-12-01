@@ -2,6 +2,16 @@
 
 ## Unreleased / 尚未发布
 
+- Retry briefly when Windows blocks atomic file replacement. A lock that persists leaves the existing file and staged write available for recovery. / Windows 短暂占用文件时自动重试原子替换。持续占用时保留原文件和待保存副本。
+
+- Show failed save requests when the desktop note-conflict or consecutive-reading regression fails. / 连续阅读和笔记冲突回归失败时显示保存请求的诊断信息。
+
+- Record the Windows, macOS and Linux conflict dialog before the repair, after the repair and after reloading the saved note. / 记录 Windows、macOS 和 Linux 的保存冲突修复前后及重新载入结果。
+
+- Restore the note-save conflict dialog so users can compare their recovered draft with the saved note and reload the saved copy. / 恢复笔记保存冲突对话框，可对照恢复草稿与已保存内容，并重新载入已保存版本。
+
+- Run the shared desktop menu check after the test opens a project from the bookshelf, so it checks the note footer in the reader. Preserve the verified Linux guide link and record Windows native-work focus-mode evidence. / 启动书架后先打开测试项目，再检查阅读区底栏的保存状态；保留已经验证过的 Linux 使用说明，补上 Windows 原生作品进入和退出专注模式的运行记录。未改变应用行为或公开下载。
+
 - Adopt the "A · 灵感记录" design as the official PageNote icon: an ivory page whose folded corner forms a paper plane with a hidden pen nib, plus a warm handwritten stroke, on an indigo-violet rounded square. The icon source now lives at `assets/brand/pagenote-icon.svg`, and `scripts/create-icon.mjs` renders that SVG into `build/icon.ico` (16–256px), `build/icon.png` and `build/icon.svg` instead of redrawing the old procedural shapes, so future redesigns only replace the SVG. / 正式采用「A · 灵感记录」为 PageNote 图标：象牙白纸页的折角构成藏着钢笔尖的纸飞机，配暖橙色手写笔迹，置于靛蓝紫圆角底上。图标源文件固定为 `assets/brand/pagenote-icon.svg`，`scripts/create-icon.mjs` 改为渲染该 SVG 生成 `build/icon.ico`（16–256px）、`build/icon.png` 与 `build/icon.svg`，不再逐像素重绘旧图形；后续换标只需替换 SVG。
 
 - Add a founder-review proposal for PageNote's teacher-Agent system, covering instructional decisions, prompt routing, learner evidence, native interactions, reliability, evaluation and staged competition delivery. / 新增供创始人审查的教师 Agent 体系与优化总方案，覆盖教学决策、提示路由、学习证据、原生交互、可靠性、分层评估及参赛实施；仅方案，不声明新增运行能力。

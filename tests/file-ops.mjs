@@ -49,6 +49,39 @@ try {
 console.log(
   'PASS normal file replacement, EXDEV fallback and failed-copy restoration retain recovery data.',
 );
+const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+const sharingError = Object.assign(Error('Simulated Windows sharing lock'), {
+  code: 'EPERM',
+});
+try {
+  Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+  await fs.writeFile(source, 'updated after lock');
+  let attempts = 0;
+  sharedFs.rename = async (from, to) => {
+    if (++attempts === 1) throw sharingError;
+    return rename(from, to);
+  };
+  await moveFile(source, destination);
+  assert.equal(attempts, 2);
+  assert.equal(await fs.readFile(destination, 'utf8'), 'updated after lock');
+  await assert.rejects(fs.access(source), { code: 'ENOENT' });
+
+  await fs.writeFile(source, 'retain when locked');
+  attempts = 0;
+  sharedFs.rename = async () => {
+    attempts++;
+    throw sharingError;
+  };
+  await assert.rejects(moveFile(source, destination), { code: 'EPERM' });
+  assert.ok(attempts > 1 && attempts <= 5);
+  assert.equal(await fs.readFile(destination, 'utf8'), 'updated after lock');
+  assert.equal(await fs.readFile(source, 'utf8'), 'retain when locked');
+} finally {
+  Object.defineProperty(process, 'platform', platform);
+  sharedFs.rename = rename;
+}
+console.log('PASS Windows rename retries retain both files on a held lock.');
+
 const streamed = path.join(folder, 'streamed.bin');
 try {
   sharedFs.copyFile = async () => {

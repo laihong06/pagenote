@@ -1,3 +1,4 @@
+import { dismissWelcome } from './dismiss-welcome.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -19,18 +20,51 @@ const app = await electron.launch({
   timeout: 40000,
 });
 let release = () => {};
+const saveFailures = [];
 try {
   const w = await app.firstWindow();
-  await w.waitForFunction(() => !!window.pageNotes);
-  await w.evaluate(() => window.pageNotes.ready);
+  w.on('response', (response) => {
+    const pathname = new URL(response.url()).pathname;
+    if (
+      !response.ok() &&
+      /\/api\/(?:documents\/[^/]+\/notes\/\d+|projects\/[^/]+\/sync)$/.test(
+        pathname,
+      )
+    ) {
+      saveFailures.push(
+        response
+          .text()
+          .then((body) => ({ pathname, status: response.status(), body }))
+          .catch(() => ({ pathname, status: response.status() })),
+      );
+    }
+  });
+  w.on('requestfailed', (request) => {
+    if (
+      request.method() === 'PUT' &&
+      /\/notes\/\d+$/.test(new URL(request.url()).pathname)
+    ) {
+      saveFailures.push({
+        method: request.method(),
+        error: request.failure()?.errorText,
+      });
+    }
+  });
+  await dismissWelcome(w);
   await w.evaluate(() => window.pageNotes.setLanguage('zh-CN'));
   await w.evaluate(() => window.pageNotes.setLayout({ expandEditor: false }));
   await w
     .locator('#fileInput')
     .setInputFiles(path.join(root, 'tests/fixtures/sample.md'));
+  await w.waitForFunction(() => !!window.pageNotes.getSummary().document);
   await w.locator('#loading').waitFor({ state: 'hidden' });
   const id = (await w.evaluate(() => window.pageNotes.getState())).document.id;
   const origin = new URL(w.url()).origin;
+  const reopenAfterReload = async () => {
+    await w.reload();
+    await dismissWelcome(w);
+    await w.locator('#shelfRecent').selectOption(id);
+  };
   const url = (p = 1) => `${origin}/api/documents/${id}/notes/${p}`;
   const put = (markdown, expectedRevision, p = 1) =>
     fetch(url(p), {
@@ -128,8 +162,13 @@ try {
   await w.screenshot({
     path: path.join(root, 'tests/note-conflict-dialog.png'),
   });
+  await expect(w.locator('#noteConflictDialog')).toBeVisible();
   await w.locator('#reloadConflictSaved').click();
   await expect(w.locator('#noteConflictDialog')).toBeHidden();
+  await expect(w.locator('#editor')).toHaveValue('Newer saved note');
+  await w.screenshot({
+    path: path.join(root, 'tests/note-conflict-resolved.png'),
+  });
   const history = await (await fetch(url() + '/history')).json();
   const versions = await Promise.all(
     history.versions.map(
@@ -199,9 +238,7 @@ try {
       event.preventDefault(),
     ),
   );
-  await w.reload();
-  await w.waitForFunction(() => !!window.pageNotes);
-  await w.evaluate(() => window.pageNotes.ready);
+  await reopenAfterReload();
   await expect(w.locator('#resolveNoteConflict')).toBeVisible();
   await expect(w.locator('#saveStatus')).toHaveText(
     '保存冲突 · 草稿已备份到历史',
@@ -223,9 +260,7 @@ try {
     localStorage.setItem(`page-notes:${id}:1`, 'Legacy draft');
     localStorage.removeItem(`page-notes:${id}:1:base`);
   }, id);
-  await w.reload();
-  await w.waitForFunction(() => !!window.pageNotes);
-  await w.evaluate(() => window.pageNotes.ready);
+  await reopenAfterReload();
   await expect(w.locator('#resolveNoteConflict')).toBeVisible();
   assert.equal(await disk(), 'Disk changed during restart');
   await reloadSaved();
@@ -269,6 +304,7 @@ try {
     'PASS atomic conditional writes, archived conflicts, pending-sync preservation, queued edits, retry, recovered/legacy drafts and post-resolution navigation',
   );
 } catch (error) {
+  console.error('Note save failures:', await Promise.all(saveFailures));
   console.error(error);
   await app.evaluate(({ app }) => app.exit()).catch(() => {});
   throw error;
